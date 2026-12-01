@@ -1,10 +1,7 @@
-from pathlib import Path
 import uuid
 from django import forms
-from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.core.files.storage import FileSystemStorage
 from django.db import transaction, DatabaseError
 from django.http import FileResponse, Http404
 from django.shortcuts import render, redirect, get_object_or_404
@@ -15,6 +12,7 @@ from apps.cuentas.models import Rol
 from apps.cuentas.permisos import rol_requerido
 from web.models import TrabajoPortafolio, Postulacion
 from .agenda import profesional
+from .almacen import ERRORES_ALMACEN, abrir_archivo, borrar_archivo, obtener_almacen
 from .imagenes import validar_imagen, TIPOS_ACEPTADOS_HTML
 from .operaciones_agenda import bloquear_profesional
 
@@ -109,7 +107,7 @@ def editar(request, referencia=None):
     if request.method == "POST":
         status = 400
         if form.is_valid():
-            storage = FileSystemStorage(location=settings.MEDIA_ROOT)
+            storage = obtener_almacen()
             rutas = []
             try:
                 for archivo in form.cleaned_data.get("imagen") or []:
@@ -136,9 +134,9 @@ def editar(request, referencia=None):
                                 titulo=f"{trabajo.titulo} ({numero}/{total})"[:120], url=ruta)
                             nueva.full_clean()
                             nueva.save()
-            except (ValidationError, DatabaseError, OSError) as exc:
+            except (ValidationError, DatabaseError) + ERRORES_ALMACEN as exc:
                 for ruta in rutas:
-                    storage.delete(ruta)
+                    borrar_archivo(ruta)
                 form.add_error(None, " ".join(exc.messages) if isinstance(exc, ValidationError) else "No se pudo guardar. Vuelve a seleccionar la imagen e inténtalo de nuevo.")
                 status = 409
             else:
@@ -166,13 +164,8 @@ def eliminar(request, referencia):
     except DatabaseError:
         messages.error(request, "No se pudo quitar la fotografía. Inténtalo de nuevo.")
         return redirect("nucleo:portafolio_editar", referencia=referencia)
-    raiz = Path(settings.MEDIA_ROOT).resolve()
-    archivo = (raiz / ruta).resolve()
-    if ruta.startswith("portafolio/") and raiz in archivo.parents and not TrabajoPortafolio.objects.filter(url=ruta).exists():
-        try:
-            archivo.unlink(missing_ok=True)
-        except OSError:
-            pass  # el registro ya no existe; un archivo huérfano no se publica
+    if ruta.startswith("portafolio/") and not TrabajoPortafolio.objects.filter(url=ruta).exists():
+        borrar_archivo(ruta, prefijo="portafolio/")
     messages.success(request, "Fotografía quitada del portafolio.")
     return redirect("nucleo:portafolio")
 
@@ -185,8 +178,7 @@ def imagen(request, referencia):
     propio = request.user.is_authenticated and request.user.pk == trabajo.tatuadora.usuario_id and request.user.es_tatuadora
     if not publico and not propio:
         raise Http404
-    raiz = Path(settings.MEDIA_ROOT).resolve()
-    ruta = (raiz / trabajo.url).resolve()
-    if not trabajo.url.startswith("portafolio/") or raiz not in ruta.parents or not ruta.is_file() or ruta.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+    archivo, tipo = abrir_archivo(trabajo.url, prefijo="portafolio/")
+    if not archivo:
         raise Http404
-    return FileResponse(ruta.open("rb"), content_type="image/png" if ruta.suffix.lower() == ".png" else "image/jpeg")
+    return FileResponse(archivo, content_type=tipo)

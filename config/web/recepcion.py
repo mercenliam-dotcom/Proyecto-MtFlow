@@ -5,11 +5,12 @@ from decimal import Decimal
 from time import perf_counter
 
 from django.conf import settings
-from django.core.files.storage import FileSystemStorage
+from django.core.files.storage import FileSystemStorage  # noqa: F401 (compatibilidad con tests que parchean FileSystemStorage.save)
 from django.db import IntegrityError, transaction
 
 from apps.clasificacion.catalogo import ESTILOS, recomendar
 from apps.clasificacion.cliente_ml import ServicioMLNoDisponible
+from apps.nucleo.almacen import ERRORES_ALMACEN, obtener_almacen
 from .models import Cliente, ContactoSolicitud, ConfianzaEstilo, Estilo, Imagen, Postulacion, Prediccion, Tatuadora
 from .almacen_referencias import ruta_referencia
 from .precios import estimar
@@ -72,7 +73,7 @@ def recibir(datos, validada, referencia, clasificador, cuenta_cliente=None):
         # Tiempo de ida y vuelta Django→ML, no tiempo puro del modelo.
         tiempo_ms = max(0, round((perf_counter() - inicio) * 1000))
 
-    storage = FileSystemStorage(location=settings.MEDIA_ROOT)
+    storage = obtener_almacen()
     # referencias/<tatuadora>/MT-XXXXXXXX_<cliente>_<fecha>.<ext> (ver almacen_referencias).
     ruta = ruta_referencia(tatuadora, referencia, f"{datos['nombre']} {datos.get('primer_apellido', '')}", validada.archivo.name)
     # Si el nombre ya existe, storage.save elige otro; solo se limpia lo que
@@ -143,7 +144,7 @@ def recibir(datos, validada, referencia, clasificador, cuenta_cliente=None):
         if ruta and not ocupada:
             try:
                 storage.delete(ruta)
-            except OSError:
+            except ERRORES_ALMACEN:
                 log.error("No se pudo limpiar un archivo de recepción fallida; revisar almacenamiento privado")
         raise
 

@@ -1,19 +1,17 @@
 """Foto de perfil: subir, quitar y mostrar. Privada: solo la ve la persona y el equipo."""
 import io
 import uuid
-from pathlib import Path
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
-from django.core.files.storage import FileSystemStorage
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_GET, require_POST
 from PIL import Image, ImageOps
 
+from apps.nucleo.almacen import abrir_archivo, borrar_archivo, obtener_almacen
 from apps.nucleo.imagenes import validar_imagen
 from .models import Usuario, Rol
 
@@ -21,7 +19,7 @@ LADO = 320  # px de la imagen guardada (cuadrada)
 
 
 def _almacen():
-    return FileSystemStorage(location=settings.MEDIA_ROOT)
+    return obtener_almacen()
 
 
 def _cuadrada(validada):
@@ -39,8 +37,7 @@ def _cuadrada(validada):
 
 
 def _borrar(ruta):
-    if ruta and ruta.startswith("avatares/"):
-        _almacen().delete(ruta)
+    borrar_archivo(ruta, prefijo="avatares/")
 
 
 @login_required
@@ -79,11 +76,10 @@ def imagen(request, usuario):
     dueno = get_object_or_404(Usuario, uuid=usuario, is_active=True)
     if dueno.pk != request.user.pk and request.user.rol != Rol.ADMIN:
         raise Http404
-    raiz = Path(settings.MEDIA_ROOT).resolve()
-    archivo = (raiz / dueno.avatar).resolve() if dueno.avatar else None
-    if not archivo or not dueno.avatar.startswith("avatares/") or raiz not in archivo.parents or not archivo.is_file():
+    archivo, tipo = abrir_archivo(dueno.avatar, prefijo="avatares/")
+    if not archivo:
         raise Http404
-    respuesta = FileResponse(open(archivo, "rb"), content_type="image/png" if archivo.suffix == ".png" else "image/jpeg")
+    respuesta = FileResponse(archivo, content_type=tipo)
     respuesta["X-Content-Type-Options"] = "nosniff"
     respuesta["Cache-Control"] = "private, max-age=86400"  # la URL cambia (?v=) al reemplazar la foto
     return respuesta

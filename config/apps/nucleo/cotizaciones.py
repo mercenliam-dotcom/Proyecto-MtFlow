@@ -1,8 +1,6 @@
 """Consulta privada de las propuestas dirigidas a la tatuadora autenticada."""
 from decimal import Decimal
-from pathlib import Path
 
-from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Prefetch, OuterRef, Subquery, F
 from django.shortcuts import get_object_or_404, render, redirect
@@ -12,6 +10,7 @@ from django.views.decorators.http import require_GET
 
 from apps.cuentas.models import Rol
 from apps.cuentas.permisos import rol_requerido, solo_admin
+from .almacen import existe_archivo
 from .forms_cotizaciones import FiltrosEquipo
 from .forms_agenda import GestionForm
 from apps.nucleo.firmas import url_archivo
@@ -148,20 +147,15 @@ def equipo_resumen(request, referencia):
 
 
 def _resumen(request, referencia, propuestas, es_equipo=False):
-    p=get_object_or_404(propuestas,referencia=referencia)
-    im=p.imagen_set.filter(es_principal=True).first()
-    url=None
-    if im:
-        raiz=Path(settings.MEDIA_ROOT).resolve()
-        ruta=(raiz/im.url).resolve()
-        if raiz in ruta.parents and ruta.is_file() and ruta.suffix.lower() in (".jpg",".jpeg",".png"):
-            url=url_archivo(im.url)
-    respuesta=render(request,"cotizaciones/resumen.html",{
-        "propuesta":p,"estado_legible":p.estado_comercial,"precio_legible":precio_legible(p),"imagen_url":url,
-        "detalle_nombre":"nucleo:equipo_cotizacion_detalle" if es_equipo else "nucleo:cotizacion_detalle",
-        "puede_evaluar":p.tatuadora.usuario_id==request.user.pk and request.user.es_tatuadora and p.tatuadora.activa and p.estado in ("RECIBIDA","EN_REVISION"),
+    p = get_object_or_404(propuestas, referencia=referencia)
+    im = p.imagen_set.filter(es_principal=True).first()
+    url = url_archivo(im.url) if im and existe_archivo(im.url) else None
+    respuesta = render(request, "cotizaciones/resumen.html", {
+        "propuesta": p, "estado_legible": p.estado_comercial, "precio_legible": precio_legible(p), "imagen_url": url,
+        "detalle_nombre": "nucleo:equipo_cotizacion_detalle" if es_equipo else "nucleo:cotizacion_detalle",
+        "puede_evaluar": p.tatuadora.usuario_id == request.user.pk and request.user.es_tatuadora and p.tatuadora.activa and p.estado in ("RECIBIDA", "EN_REVISION"),
     })
-    respuesta["X-MTFlow-Fragment"]="resumen-solicitud"
+    respuesta["X-MTFlow-Fragment"] = "resumen-solicitud"
     return respuesta
 
 
@@ -181,10 +175,8 @@ def _detalle(request, referencia, propuestas, es_equipo=False, gestion_form=None
         Prefetch("prediccion_set", queryset=predicciones, to_attr="predicciones"),
     )
     referencias = []
-    raiz = Path(settings.MEDIA_ROOT).resolve()
     for imagen in imagenes:
-        ruta = (raiz / imagen.url).resolve()
-        disponible = raiz in ruta.parents and ruta.is_file() and ruta.suffix.lower() in (".jpg", ".jpeg", ".png")
+        disponible = existe_archivo(imagen.url)
         prediccion = imagen.predicciones[0] if imagen.predicciones else None
         filas = []
         simulado = False

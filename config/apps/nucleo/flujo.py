@@ -4,8 +4,6 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 import uuid
 from pathlib import Path
-from django.conf import settings
-from django.core.files.storage import FileSystemStorage
 from django.db import transaction, DatabaseError
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render, redirect
@@ -18,6 +16,7 @@ from apps.cuentas.permisos import rol_requerido
 from web.models import Postulacion, Estilo, Imagen, EtiquetaConsolidada, MovimientoCobro, EventoSolicitud
 from web.validadores import texto_sin_controles
 from .agenda import profesional
+from .almacen import abrir_archivo, borrar_archivo, obtener_almacen
 from .operaciones_agenda import bloquear_profesional
 from .imagenes import validar_imagen, TIPOS_ACEPTADOS_HTML
 
@@ -94,7 +93,7 @@ def estado_cierre(p):
 
 
 def _almacen():
-    return FileSystemStorage(location=settings.MEDIA_ROOT)
+    return obtener_almacen()
 
 
 def aplicar(user, referencia, accion, datos, archivos=None):
@@ -104,7 +103,7 @@ def aplicar(user, referencia, accion, datos, archivos=None):
         return _aplicar(user, referencia, accion, datos, archivos, guardados)
     except BaseException:
         for ruta in guardados:
-            _almacen().delete(ruta)
+            borrar_archivo(ruta)
         raise
 
 
@@ -181,7 +180,6 @@ def editar(request, referencia, accion):
     artista = profesional(request)
     p = get_object_or_404(Postulacion, referencia=referencia, tatuadora=artista)
     clases = {"estilo": (RevisionForm, "Revisar estilo"), "cobro": (CobroForm, "Registrar pago o devolución"), "terminar": (CierreForm, "Terminar trabajo"), "inasistencia": (InasistenciaForm, "Resolver abono por inasistencia")}
-    from django.http import Http404
     if accion not in clases:
         raise Http404
     clase, titulo = clases[accion]
@@ -229,12 +227,10 @@ def comprobante(request, referencia, pk):
     """Muestra la imagen del comprobante solo a la tatuadora dueña de la solicitud."""
     artista = profesional(request)
     movimiento = get_object_or_404(MovimientoCobro, pk=pk, postulacion__referencia=referencia, postulacion__tatuadora=artista)
-    raiz = Path(settings.MEDIA_ROOT).resolve()
-    archivo = (raiz / movimiento.comprobante).resolve() if movimiento.comprobante else None
-    if not archivo or not movimiento.comprobante.startswith("comprobantes/") or raiz not in archivo.parents or not archivo.is_file():
+    archivo, tipo = abrir_archivo(movimiento.comprobante, prefijo="comprobantes/")
+    if not archivo:
         raise Http404
-    tipo = "image/png" if archivo.suffix.lower() == ".png" else "image/jpeg"
-    respuesta = FileResponse(open(archivo, "rb"), content_type=tipo)
+    respuesta = FileResponse(archivo, content_type=tipo)
     respuesta["Content-Disposition"] = "inline"
     respuesta["X-Content-Type-Options"] = "nosniff"
     respuesta["Cache-Control"] = "private, no-store"

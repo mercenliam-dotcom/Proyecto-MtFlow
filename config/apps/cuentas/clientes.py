@@ -1,6 +1,4 @@
 """Portal de cliente: consultas limitadas a la cuenta autenticada."""
-from pathlib import Path
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.core.exceptions import ValidationError
@@ -11,6 +9,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_GET, require_http_methods
+from apps.nucleo.almacen import abrir_archivo
 from web.models import Cliente, Postulacion, Imagen
 from web.limites import _admitir
 from .models import Rol, PerfilCliente
@@ -77,11 +76,10 @@ def detalle(request, referencia):
 def imagen(request, referencia, orden):
     p = get_object_or_404(propias(request.user), referencia=referencia)
     im = get_object_or_404(Imagen, postulacion=p, orden=orden)
-    raiz = Path(settings.MEDIA_ROOT).resolve()
-    archivo = (raiz / im.url).resolve()
-    if raiz not in archivo.parents or not archivo.is_file() or archivo.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+    archivo, tipo = abrir_archivo(im.url)
+    if not archivo:
         raise Http404
-    return FileResponse(archivo.open("rb"), content_type="image/png" if archivo.suffix.lower() == ".png" else "image/jpeg")
+    return FileResponse(archivo, content_type=tipo)
 
 
 @solo_cliente

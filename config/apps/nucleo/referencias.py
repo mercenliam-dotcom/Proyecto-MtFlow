@@ -1,10 +1,10 @@
 """Galería privada de las imágenes de referencia que recibió cada tatuadora.
 
-Las imágenes viven en media_privado/referencias/<tatuadora>/ y se muestran con
-enlaces firmados de corta duración: nunca se publican ni se sirven sin sesión.
+Las imágenes viven en referencias/<tatuadora>/ (en disco local o bucket privado S3)
+y se muestran con enlaces firmados de corta duración: nunca se publican ni se sirven sin sesión.
 """
 import re
-from pathlib import Path
+from pathlib import PurePosixPath
 
 from django.conf import settings
 from django.core.paginator import Paginator
@@ -18,6 +18,7 @@ from apps.cuentas.permisos import rol_requerido
 from web.almacen_referencias import CARPETA, carpeta_tatuadora
 from web.models import Imagen
 from .agenda import profesional
+from .almacen import existe_archivo, usar_s3
 from .firmas import url_archivo
 
 POR_PAGINA = 24
@@ -46,20 +47,19 @@ def galeria(request):
     if texto:
         imagenes = _buscar(imagenes, texto)
     pagina = Paginator(imagenes, POR_PAGINA).get_page(request.GET.get("pagina"))
-    raiz = Path(settings.MEDIA_ROOT).resolve()
     tarjetas = []
     for imagen in pagina:
-        ruta = (raiz / imagen.url).resolve()
-        disponible = raiz in ruta.parents and ruta.is_file()
+        disponible = existe_archivo(imagen.url)
         p = imagen.postulacion
         contacto = getattr(p, "contacto", None)
         tarjetas.append({
             "imagen": imagen, "postulacion": p,
             "url": url_archivo(imagen.url) if disponible else None,
-            "nombre_archivo": Path(imagen.url).name,
+            "nombre_archivo": PurePosixPath(imagen.url).name,
             "cliente": f"{contacto.nombres} {contacto.primer_apellido}".strip() if contacto else "Sin contacto",
         })
+    prefijo_carpeta = f"s3://{settings.AWS_STORAGE_BUCKET_NAME}" if usar_s3() else "media_privado"
     return render(request, "nucleo/referencias.html", {
         "pagina": pagina, "tarjetas": tarjetas, "total": total, "texto": texto,
-        "carpeta": f"media_privado/{CARPETA}/{carpeta_tatuadora(artista)}/",
+        "carpeta": f"{prefijo_carpeta}/{CARPETA}/{carpeta_tatuadora(artista)}/",
     })

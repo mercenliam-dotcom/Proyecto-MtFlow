@@ -211,8 +211,8 @@ CACHES = {
 # ---------------------------------------------------------------------------
 # HTTPS, cookies y cabeceras de seguridad
 # ---------------------------------------------------------------------------
-# En producción todo el tráfico va por HTTPS (TLS). El proxy de la
-# plataforma (Cloud Run) termina el TLS y avisa con X-Forwarded-Proto.
+# En producción todo el tráfico va por HTTPS (TLS). El proxy (Nginx)
+# termina el TLS y avisa con X-Forwarded-Proto.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") if CONFIAR_EN_PROXY else None
 SECURE_SSL_REDIRECT = not DEBUG
 SECURE_HSTS_SECONDS = 0 if DEBUG else int(env("SECURE_HSTS_SECONDS", "31536000"))
@@ -248,7 +248,7 @@ CONTENT_SECURITY_POLICY = (
 
 
 # ---------------------------------------------------------------------------
-# Subida de archivos
+# Subida de archivos y almacenamiento privado (local o Amazon S3)
 # ---------------------------------------------------------------------------
 IMAGEN_MAX_BYTES = int(env("IMAGEN_MAX_BYTES", str(10 * 1024 * 1024)))   # 10 MB
 IMAGEN_LADO_MIN_PX = int(env("IMAGEN_LADO_MIN_PX", "224"))               # entrada de EfficientNet-B0
@@ -276,6 +276,14 @@ FILE_UPLOAD_HANDLERS = [
 MEDIA_ROOT = Path(env("MEDIA_ROOT", str(BASE_DIR / "media_privado")))
 URL_FIRMADA_SEGUNDOS = int(env("URL_FIRMADA_SEGUNDOS", "600"))
 
+# En producción (AWS EC2), activar USE_S3=1 para guardar imágenes en Amazon S3 privado.
+# En EC2 con IAM Role (LabInstanceProfile), boto3 obtiene credenciales automáticamente.
+USE_S3 = env_bool("USE_S3", False)
+AWS_STORAGE_BUCKET_NAME = env("AWS_STORAGE_BUCKET_NAME", "")
+AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME", "us-east-1")
+if USE_S3 and not AWS_STORAGE_BUCKET_NAME:
+    raise ImproperlyConfigured("Con USE_S3=1 debes definir AWS_STORAGE_BUCKET_NAME en config/.env.")
+
 
 # ---------------------------------------------------------------------------
 # Servicio de inferencia (FastAPI, ADR-0002)
@@ -301,8 +309,25 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 WHITENOISE_USE_FINDERS = DEBUG
 WHITENOISE_AUTOREFRESH = DEBUG
+
+_ALMACEN_DEFAULT = (
+    {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": AWS_STORAGE_BUCKET_NAME,
+            "region_name": AWS_S3_REGION_NAME,
+            "default_acl": None,          # bucket privado con ACLs deshabilitadas
+            "querystring_auth": True,
+            "file_overwrite": False,
+            "signature_version": "s3v4",
+        },
+    }
+    if USE_S3
+    else {"BACKEND": "django.core.files.storage.FileSystemStorage"}
+)
+
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": _ALMACEN_DEFAULT,
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"
                     if not DEBUG else "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }

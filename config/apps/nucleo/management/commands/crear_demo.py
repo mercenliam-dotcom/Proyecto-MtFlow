@@ -21,6 +21,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from apps.nucleo.almacen import borrar_archivo
+
 DOMINIO = "@demo.mtflow.cl"
 CARPETA = Path(settings.BASE_DIR) / "demo" / "referencias"
 
@@ -292,9 +294,6 @@ class Command(BaseCommand):
         ContactoSolicitud.objects.filter(postulacion_id__in=ids).delete()
         Postulacion.objects.filter(pk__in=ids).delete()
         Cliente.objects.filter(pk__in=clientes, usuario__isnull=True, solicitudes__isnull=True).delete()
-        raiz = Path(settings.MEDIA_ROOT).resolve()
         for ruta in rutas + rutas_cobros:
-            archivo = (raiz / ruta).resolve()
-            if raiz in archivo.parents and archivo.is_file():
-                archivo.unlink()
+            borrar_archivo(ruta)
         return len(ids)
