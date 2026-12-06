@@ -1,0 +1,7 @@
+/* Retoques del modo claro. Esta hoja se carga siempre, pero cada regla empieza con
+   :root[data-tema="claro"], así que solo actúa cuando js/tema.js activa el modo claro.
+   Los colores claros de base vienen de design.css, pulido.css, etc. (el diseño original);
+   aquí solo se ajusta lo que tema-base.css trajo del mockup oscuro y no tenía color claro. */
+
+/* Logo: «Flow» conserva el acento morado sobre la barra lateral (que sigue oscura en este tema). */
+:root[data-tema="claro"] .logo-mtflow em { color: #c8a3e7; }

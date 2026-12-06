@@ -24,12 +24,13 @@ pause
 exit /b 0
 
 :buscar_python
-rem TensorFlow 2.21 necesita Python 3.12; si no esta, se intenta con el que haya.
-for %%V in ("py -3.12" "py -3" "python") do (
-  %%~V -c "import sys" >nul 2>&1 && (set "PYBASE=%%~V" & exit /b 0)
+rem TensorFlow 2.21 no tiene version para Python 3.13 o superior: se exige 3.12.
+for %%V in ("py -3.12" "python") do (
+  %%~V -c "import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else 1)" >nul 2>&1 && (set "PYBASE=%%~V" & exit /b 0)
 )
-echo No encuentro Python. Instala Python 3.12 desde https://www.python.org/downloads/
-echo marcando "Add python.exe to PATH" y vuelve a abrir este archivo.
+echo El servicio ML necesita Python 3.12 (TensorFlow no funciona con versiones mas nuevas).
+echo Instala Python 3.12 desde https://www.python.org/downloads/release/python-31210/
+echo (puede convivir con el Python que ya tienes) y vuelve a abrir este archivo.
 exit /b 1
 
 :fallo

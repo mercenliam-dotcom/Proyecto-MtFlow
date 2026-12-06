@@ -1,0 +1,111 @@
+/* Estructura compartida por los temas claro y oscuro (fuente Inter, íconos, logo, espaciados).
+   Sale de dividir el antiguo tema-oscuro.css: aquí quedó todo lo que no es color, para que el
+   modo claro conserve la identidad del mockup. Los colores oscuros están en tema-oscuro.css.
+   Fuente Inter e íconos Lucide copiados en static/ (la CSP no permite CDN). */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304, U+308, U+329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-style: italic; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/inter-latin-wght-italic.woff2") format("woff2"); }
+:root { --radio: 12px; --fuente: "Inter", "Segoe UI", system-ui, sans-serif; }
+body { font-family: var(--fuente); font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; }
+/* Tipografía: titulares sans en negrita, como el mockup */
+h1 { font: 700 clamp(28px, 2.5vw, 40px)/1.15 var(--fuente); letter-spacing: -.025em; }
+h1 em { font-style: normal; font-weight: 700; }
+h2, h3 { letter-spacing: -.01em; }
+.eyebrow { letter-spacing: .14em; }
+/* La serifa clásica se reemplaza por Inter (la firma escrita conserva su estilo manuscrito) */
+.sidebar-footer p, .reference-preview p, .price, .placeholder-mark, .card-caption h2, .estilo-texto strong { font-family: var(--fuente); letter-spacing: -.01em; }
+.card-caption h2, .estilo-texto strong { font-weight: 600; }
+/* Íconos */
+.icono { width: 18px; height: 18px; flex-shrink: 0; vertical-align: -3px; }
+/* ------------------------------------------------------------ */
+/* Barra lateral                                                 */
+/* ------------------------------------------------------------ */
+.sidebar { padding-top: 24px; }
+.brand { gap: 10px; align-items: flex-start; flex-direction: column; padding: 0 10px; }
+.logo-mtflow { display: inline-flex; align-items: center; gap: 0; font: italic 800 27px/1 var(--fuente); letter-spacing: -.03em; }
+.logo-mtflow em { font-style: italic; }
+.logo-mtflow .icono { margin-left: 5px; width: 20px; height: 20px; transform: rotate(-8deg); }
+.brand small { margin: 0; font-size: 9px; letter-spacing: .2em; }
+.nav-label { margin: 30px 12px 10px; font-size: 10px; letter-spacing: .16em; }
+.navigation { gap: 4px; }
+.sidebar .nav-item { gap: 12px; min-height: 40px; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500; }
+.sidebar .nav-item > span[aria-hidden="true"] { display: none; }
+.navigation .nav-item .icono { width: 18px; height: 18px; }
+.navigation .nav-item.nav-sub { padding-left: 42px; min-height: 34px; font-size: 12.5px; }
+.navigation .nav-item.nav-sub .icono { width: 15px; height: 15px; }
+/* Tarjeta de la persona arriba de la barra (como el mockup) */
+.sidebar-persona { margin: 22px 0 0; }
+.sidebar-persona .menu-cuenta summary { padding: 8px 10px; border-radius: 10px; }
+.sidebar-persona .menu-cuenta-opciones { top: calc(100% + 6px); bottom: auto; }
+/* ------------------------------------------------------------ */
+/* Barra superior                                                */
+/* ------------------------------------------------------------ */
+.topbar { min-height: 64px; }
+.topbar > span { font-weight: 500; }
+#alternar-menu { border-radius: 8px; }
+/* ------------------------------------------------------------ */
+/* Superficies                                                    */
+/* ------------------------------------------------------------ */
+.surface, .tarjeta, .card, .estimate-card { border-radius: var(--radio); }
+th { font-weight: 600; }
+/* ------------------------------------------------------------ */
+/* Botones                                                        */
+/* ------------------------------------------------------------ */
+.primary-button, .boton, .main-panel .boton, .main-panel .primary-button { border-radius: 8px; font-weight: 600; }
+input[type="file"]::file-selector-button { border-radius: 8px; }
+/* Filtros tipo píldora (Todos / Realismo / Blackwork…) */
+.filter { border-radius: 999px; }
+/* ------------------------------------------------------------ */
+/* Formularios                                                    */
+/* ------------------------------------------------------------ */
+.form-control, .campo input:not([type="checkbox"]):not([type="radio"]), .campo select, .campo textarea,
+input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="tel"], input[type="search"], input[type="time"], input[type="date"], select, textarea {
+  border-radius: 8px;
+}
+.upload-box { border-radius: 12px; }
+/* Diálogos propios */
+dialog::backdrop { backdrop-filter: blur(3px); }
+/* Avisos */
+.aviso, .alerta { border-radius: 10px; }
+/* ------------------------------------------------------------ */
+/* Calendario (FullCalendar usa variables propias)                */
+/* ------------------------------------------------------------ */
+.fc .fc-toolbar-title { font-weight: 700; letter-spacing: -.01em; }
+.fc .fc-button { border-radius: 8px; font-weight: 600; }
+.fc .fc-col-header-cell-cushion { font-weight: 600; text-decoration: none; }
+.fc .fc-daygrid-day-number { text-decoration: none; }
+.fc .fc-day-today .fc-daygrid-day-number { border-radius: 999px; min-width: 24px; text-align: center; }
+.fc .fc-event { border-radius: 6px; padding: 1px 4px; }
+.fc-theme-standard .fc-scrollgrid { border-radius: 10px; overflow: hidden; }
+#agenda-calendar { --fc-bg-event-opacity: .14; }
+/* Galerías y fotos: marco oscuro */
+.chip, [class^="chip-"], [class*=" chip-"] { border-radius: 999px; }
+/* Ingreso: enlace «¿Olvidaste tu contraseña?» alineado a la derecha, como el mockup */
+.olvido { margin: -6px 0 16px; text-align: right; font-size: 13px; }
+.olvido a { text-decoration: none; }
+.olvido a:hover { text-decoration: underline; }
+
+/* ------------------------------------------------------------ */
+/* Botón de tema claro / oscuro (templates/_alternar_tema.html)  */
+/* ------------------------------------------------------------ */
+/* Usa las variables de cada tema, así se ve bien en los dos sin reglas duplicadas. */
+.alternar-tema { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 38px; padding: 7px 12px;
+  border: 1px solid var(--border); border-radius: 9px; background: var(--card); color: var(--ink);
+  font: 500 13px/1 var(--fuente); white-space: nowrap; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.alternar-tema:hover { border-color: var(--purple); }
+.alternar-tema:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+.alternar-tema .icono { width: 17px; height: 17px; vertical-align: 0; }
+/* Se muestra el ícono del tema al que se cambia: sol en oscuro, luna en claro. */
+:root[data-tema="claro"] .alternar-tema .icono-sol, :root:not([data-tema="claro"]) .alternar-tema .icono-luna { display: none; }
+/* Páginas sin barra superior (página de error): el botón flota en la esquina. */
+.alternar-tema-flotante { position: fixed; top: 16px; right: 16px; z-index: 30; }
+@media (max-width: 640px) {
+  .alternar-tema { padding: 7px 9px; }
+  .alternar-tema-texto { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .alternar-tema { transition: none; } }
