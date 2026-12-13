@@ -74,7 +74,7 @@ class PredictorEfficientNetTFLite:
         with Image.open(io.BytesIO(datos)) as imagen:
             rgb = ImageOps.exif_transpose(imagen).convert("RGB")
             pixels = np.asarray(rgb.resize((224, 224), Image.Resampling.BILINEAR), dtype=np.float32)
-        return pixels[None, ...]  # el reescalado está dentro del modelo: SIN /255
+        return pixels[None, ...]/ 255.0  # el reescalado está dentro del modelo: SIN /255
 
     def predecir_bytes(self, datos: bytes) -> dict[str, float]:
         return self.analizar_bytes(datos)[0]
