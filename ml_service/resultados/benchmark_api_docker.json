@@ -1,0 +1,16 @@
+{
+  "fecha": "2026-12-13 00:58",
+  "version_modelo": "efficientnet_b0:v3-tflite-fp16:76c7e03349e3ce4550d40a84dfd7ea03a722d273861218f0d9d199f39722f756:ood:7e69048d17c680d1",
+  "motor": "tflite",
+  "peticiones": 120,
+  "serie_p50_ms": 50.2,
+  "serie_p95_ms": 90.0,
+  "serie_p99_ms": 140.3,
+  "serie_throughput_rps": 17.2,
+  "servidor_p50_ms": 30.7,
+  "concurrencia": 4,
+  "concurrente_p50_ms": 118.5,
+  "concurrente_p95_ms": 227.2,
+  "concurrente_throughput_rps": 31.2,
+  "peticiones_sobre_300ms": 0
+}
