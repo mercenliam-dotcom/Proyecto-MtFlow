@@ -91,3 +91,4 @@ Sin ese set la CI falla a propósito (`MTFLOW_EXIGIR_VALIDACION=1`).
 Falla provocada para la demo: en `app/modelo_tflite.py`, cambiar
 `return pixels[None, ...]` por `return pixels[None, ...] / 255.0` y hacer push. La prueba de
 fidelidad cambia de clase en 12 de 12 imágenes y la CI queda en rojo.
+- Demo de respaldo grabada el 2026-12-13
