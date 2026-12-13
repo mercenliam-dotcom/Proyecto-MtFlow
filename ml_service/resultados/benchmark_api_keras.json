@@ -1,0 +1,16 @@
+{
+  "fecha": "2026-11-24 18:49",
+  "version_modelo": "efficientnet_b0:v3:52517cfedb9da6fa63fb2b4826b89d7974639f27b9b3aab2d1a5416b5966e041:ood:7e69048d17c680d1",
+  "motor": "keras",
+  "peticiones": 150,
+  "serie_p50_ms": 307.2,
+  "serie_p95_ms": 354.9,
+  "serie_p99_ms": 379.4,
+  "serie_throughput_rps": 3.2,
+  "servidor_p50_ms": 305.4,
+  "concurrencia": 4,
+  "concurrente_p50_ms": 1178.5,
+  "concurrente_p95_ms": 1310.2,
+  "concurrente_throughput_rps": 3.4,
+  "peticiones_sobre_300ms": 94
+}

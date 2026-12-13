@@ -1,0 +1,151 @@
+{
+  "modelo_sha256": "52517cfedb9da6fa63fb2b4826b89d7974639f27b9b3aab2d1a5416b5966e041",
+  "calculo": "Keras 3 / TensorFlow 2.21, política float32",
+  "carpeta": "config/demo/referencias",
+  "salidas": [
+    {
+      "imagen": "pagoda_arco_tinta.jpg",
+      "probabilidades": [
+        0.089634,
+        0.000151,
+        0.074967,
+        0.001225,
+        0.000715,
+        0.822263,
+        0.011047
+      ]
+    },
+    {
+      "imagen": "pagoda_cascada_color.jpg",
+      "probabilidades": [
+        0.079291,
+        0.605256,
+        0.169472,
+        0.003602,
+        0.007659,
+        0.109863,
+        0.024857
+      ]
+    },
+    {
+      "imagen": "pagoda_cerezos_color.jpg",
+      "probabilidades": [
+        0.052805,
+        0.021257,
+        0.51221,
+        0.001212,
+        0.011621,
+        0.359204,
+        0.041692
+      ]
+    },
+    {
+      "imagen": "pagoda_escalera_tinta.jpg",
+      "probabilidades": [
+        0.033598,
+        1.6e-05,
+        0.076997,
+        0.000192,
+        0.001327,
+        0.858622,
+        0.029249
+      ]
+    },
+    {
+      "imagen": "pagoda_luna_tinta.jpg",
+      "probabilidades": [
+        0.111335,
+        0.000408,
+        0.761592,
+        0.001174,
+        0.001526,
+        0.088304,
+        0.035662
+      ]
+    },
+    {
+      "imagen": "pagoda_nubes_tinta.jpg",
+      "probabilidades": [
+        0.205045,
+        0.00688,
+        0.55875,
+        0.005529,
+        0.001337,
+        0.197052,
+        0.025407
+      ]
+    },
+    {
+      "imagen": "pagoda_roja_color.jpg",
+      "probabilidades": [
+        0.06415,
+        0.015011,
+        0.832441,
+        0.000602,
+        0.028523,
+        0.052852,
+        0.006421
+      ]
+    },
+    {
+      "imagen": "reloj_azul_dorado.jpg",
+      "probabilidades": [
+        0.342913,
+        0.06618,
+        0.166465,
+        0.002088,
+        0.004073,
+        0.369902,
+        0.048378
+      ]
+    },
+    {
+      "imagen": "reloj_cobre_turquesa.jpg",
+      "probabilidades": [
+        0.098244,
+        0.039624,
+        0.14244,
+        0.004369,
+        0.023242,
+        0.658166,
+        0.033914
+      ]
+    },
+    {
+      "imagen": "reloj_engranajes_fuego.jpg",
+      "probabilidades": [
+        0.206503,
+        0.11565,
+        0.34323,
+        0.00061,
+        0.010561,
+        0.311697,
+        0.011748
+      ]
+    },
+    {
+      "imagen": "reloj_ola_roja.jpg",
+      "probabilidades": [
+        0.044894,
+        0.071648,
+        0.155371,
+        0.00329,
+        0.218038,
+        0.470808,
+        0.035951
+      ]
+    },
+    {
+      "imagen": "rosa_negro_grises.jpg",
+      "probabilidades": [
+        0.00041,
+        0.001695,
+        0.397038,
+        0.000561,
+        0.22997,
+        0.254687,
+        0.115639
+      ]
+    }
+  ]
+}

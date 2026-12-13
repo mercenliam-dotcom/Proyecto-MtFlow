@@ -1,0 +1,11 @@
+.env
+.env.*
+**/__pycache__
+.pytest_cache
+tests/
+resultados/
+scripts/
+modelos/efficientnet_b0_v2/
+modelos/efficientnet_b0_v3/*.keras
+modelos/efficientnet_b0_v3/dataset_manifest.csv
+modelos/efficientnet_b0_v3/optimizado/*.onnx

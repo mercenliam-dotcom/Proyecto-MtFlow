@@ -29,6 +29,18 @@ if not MTFLOW_MODEL_DIR.is_absolute():
     MTFLOW_MODEL_DIR = BASE_DIR / MTFLOW_MODEL_DIR
 UMBRAL_CONFIANZA = 0.60
 
+# Motor de inferencia (TIEL26): "tflite" = artefacto optimizado (por defecto),
+# "keras" = modelo original .keras con TensorFlow completo (comparación/respaldo).
+MOTOR = os.environ.get("ML_MOTOR", "tflite").strip().lower()
+MTFLOW_TFLITE = Path(os.environ.get("MTFLOW_TFLITE", "modelos/efficientnet_b0_v3/optimizado/mtflow_v3_fp16.tflite"))
+if not MTFLOW_TFLITE.is_absolute():
+    MTFLOW_TFLITE = BASE_DIR / MTFLOW_TFLITE
+HILOS_INFERENCIA = int(os.environ.get("ML_HILOS", "2"))
+
+# Registro de cada petición con su tiempo de respuesta (JSON por línea).
+# Vacío = solo terminal; con ruta = además en archivo.
+LOG_PETICIONES = os.environ.get("ML_LOG_PETICIONES", "").strip()
+
 # Activado por defecto en esta rama. Desactivación explícita para comparar el baseline.
 OOD_ACTIVO = os.environ.get("MTFLOW_OOD_ENABLED", "1").lower() in ("1", "true", "si", "yes")
 OOD_CALIBRACION = Path(os.environ.get("MTFLOW_OOD_CALIBRATION", "modelos/efficientnet_b0_v3/ood/calibracion_ood_v3.json"))

@@ -2,8 +2,8 @@
 Servicio de inferencia de MTFlow (ADR-0002).
 
 Contrato:
-  GET  /salud       -> {"estado": "ok", "version_modelo": "..."}
-  POST /clasificar  (multipart, campo "imagen", cabecera X-API-Key)
+  GET  /salud       -> {"estado": "ok", "version_modelo": "..."}   (alias: GET /health)
+  POST /clasificar  (multipart, campo "imagen", cabecera X-API-Key)  (alias: POST /predict)
                     -> versión, siete confianzas del modelo local, estilo sugerido
                        (E-01…E-07 o E-99), confianza máxima y umbral fijo de 0.60
 
@@ -12,11 +12,13 @@ llama el backend Django, con una clave compartida. Igualmente vuelve a
 validar la imagen (defensa en profundidad).
 """
 import io
+import json
 import logging
 import secrets
+import time
 import warnings
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
 from starlette.concurrency import run_in_threadpool
 from PIL import Image, UnidentifiedImageError
 
@@ -33,8 +35,27 @@ if not log.handlers:
     log.setLevel(logging.INFO)
     log.propagate = False
 
+if config.LOG_PETICIONES:
+    _f = logging.FileHandler(config.LOG_PETICIONES, encoding="utf-8")
+    _f.setFormatter(logging.Formatter("%(message)s"))
+    log.addHandler(_f)
+
 app = FastAPI(title="MTFlow · servicio de inferencia", docs_url=None, redoc_url=None, openapi_url=None)
 predictor = cargar_predictor()
+log.info("modelo cargado: %s", predictor.version)
+
+
+@app.middleware("http")
+async def registrar_tiempo(request: Request, call_next):
+    """Registra cada petición con su tiempo de respuesta y lo devuelve en una cabecera."""
+    inicio = time.perf_counter()
+    respuesta = await call_next(request)
+    ms = (time.perf_counter() - inicio) * 1000
+    respuesta.headers["X-Tiempo-Respuesta-ms"] = f"{ms:.1f}"
+    log.info(json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "metodo": request.method,
+                         "ruta": request.url.path, "estado": respuesta.status_code,
+                         "ms": round(ms, 1)}))
+    return respuesta
 
 
 def verificar_clave(x_api_key: str = Header(default="")):
@@ -43,13 +64,16 @@ def verificar_clave(x_api_key: str = Header(default="")):
 
 
 @app.get("/salud")
+@app.get("/health")
 def salud():
     return {"estado": "ok", "version_modelo": predictor.version,
             "umbral_confianza": config.UMBRAL_CONFIANZA,
-            "ood_activo": getattr(predictor, "detector_ood", None) is not None}
+            "ood_activo": getattr(predictor, "detector_ood", None) is not None,
+            "motor": config.MOTOR}
 
 
 @app.post("/clasificar", dependencies=[Depends(verificar_clave)])
+@app.post("/predict", dependencies=[Depends(verificar_clave)])
 async def clasificar(imagen: UploadFile = File(...)):
     datos = await imagen.read(config.MAX_BYTES + 1)
     if not datos or len(datos) > config.MAX_BYTES:

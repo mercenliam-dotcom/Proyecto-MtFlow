@@ -1,0 +1,9 @@
+# Lint del servicio de inferencia (se ejecuta en la CI: ruff check ml_service)
+line-length = 150
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W"]
+
+[lint.per-file-ignores]
+"tests/conftest.py" = ["F401"]   # importa app.main para fijar el doble de pruebas
